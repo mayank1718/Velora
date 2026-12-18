@@ -17,7 +17,7 @@ const userSchema = new Schema({
   },
   contact: {
     type: Number,
-    unique: true,
+    default: undefined,
   },
   password: {
     type: String,
