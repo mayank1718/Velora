@@ -16,8 +16,7 @@ Velora is a full-stack e-commerce application built using the MERN stack. It pro
 ![Velora Authentication](./screenshots/authentication.png)
 
 ### 3. Product Listing
-![Velora Products]
-<img href="./screenshots/products.png"></img>
+![Velora Products](./screenshots/products.png)
 
 ### 4. Buyer Dashboard
 ![Velora Buyer Dashboard](./screenshots/buyer-dashboard.png)
