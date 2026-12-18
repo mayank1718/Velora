@@ -1,12 +1,12 @@
 import axios from "axios";
 
 const productApiInstanse = axios.create({
-  baseURL: "http://localhost:3000/api/products",
+  baseURL: "https://velora-hbpj.onrender.com/api/products",
   withCredentials: true,
 });
 
 const buyerApiInstance = axios.create({
-  baseURL: "http://localhost:3000/api/buyer",
+  baseURL: "https://velora-hbpj.onrender.com/api/buyer",
   withCredentials: true,
 });
 

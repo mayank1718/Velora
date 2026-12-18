@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const sellerApiInstance = axios.create({
-  baseURL: "http://localhost:3000/api/seller",
+  baseURL: "https://velora-hbpj.onrender.com/api/seller",
   withCredentials: true,
 });
 
