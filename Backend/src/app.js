@@ -16,7 +16,7 @@ const app = express();
 
 app.use(
   cors({
-    origin: "https://velora-1-owde.onrender.com",
+    origin: process.env.CLIENT_URL,
     credentials: true,
   }),
 );
