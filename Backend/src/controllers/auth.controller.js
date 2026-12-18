@@ -15,12 +15,16 @@ const sendToken = (user, res) => {
     { expiresIn: "3d" },
   );
 
-  res.cookie("token", token);
+  res.cookie("token", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "none",
+    maxAge: 3 * 24 * 60 * 60 * 1000,
+  });
 };
 
 export const registerController = async (req, res, next) => {
   try {
-    console.log(req.body);
     const { fullname, email, contact, password, isSeller } = req.body;
     const isUser = await userModel.findOne({ $or: [{ email }, { contact }] });
     if (isUser) {
@@ -152,7 +156,7 @@ export const googleCallback = async (req, res, next) => {
 
     sendToken(user._id, res);
 
-    res.redirect("http://localhost:5173/");
+    res.redirect(`${process.env.CLIENT_URL}/dashboard`);
   } catch (error) {
     console.log("Google login failed:", error);
     next(error);
