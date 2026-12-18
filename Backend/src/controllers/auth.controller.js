@@ -154,7 +154,7 @@ export const googleCallback = async (req, res, next) => {
       await user.save();
     }
 
-    sendToken(user, res);
+    sendToken(user._id, res);
 
     res.redirect(`${process.env.CLIENT_URL}/dashboard`);
   } catch (error) {
