@@ -40,6 +40,10 @@ if (!process.env.RAZORPAY_KEY_ID) {
   throw new Error("RAZORPAY_SECRET_ID not defined");
 }
 
+if(!process.env.GOOGLE_CALLBACK_URL) {
+  throw new Error("GOOGLE_CALLBACK_URL not defined");
+}
+
 export const config = {
   MONGO_URI: process.env.MONGO_URI,
   JWT_SECRET: process.env.JWT_SECRET,
@@ -51,4 +55,5 @@ export const config = {
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
   RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID,
   RAZORPAY_SECRET_KEY: process.env.RAZORPAY_SECRET_KEY,
+  GOOGLE_CALLBACK_URL: process.env.GOOGLE_CALLBACK_URL,
 };
