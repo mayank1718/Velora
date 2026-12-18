@@ -16,7 +16,7 @@ const app = express();
 
 app.use(
   cors({
-    origin: process.env.CLIENT_URL,
+    origin: config.CLIENT_URL,
     credentials: true,
   }),
 );
@@ -31,13 +31,18 @@ passport.use(
     {
       clientID: config.GOOGLE_CLIENT_ID,
       clientSecret: config.GOOGLE_CLIENT_SECRET,
-      callbackURL: "https://velora-hbpj.onrender.com/api/auth/google/callback",
+      callbackURL: `${config.BACKEND_URL}/api/auth/google/callback`,
     },
     (accessToken, refreshToken, profile, done) => {
       return done(null, profile);
     },
   ),
 );
+
+/* Health Check */
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ status: "ok", timestamp: new Date().toISOString() });
+});
 
 /* routes */
 app.use("/api/auth", authRouter);

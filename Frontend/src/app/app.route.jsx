@@ -21,6 +21,10 @@ export const routes = createBrowserRouter([
     ),
   },
   {
+    path: "/dashboard",
+    element: <Navigate to="/" replace />,
+  },
+  {
     path: "/cart",
     element: (
       <Protected role="buyer" authRequired={false}>

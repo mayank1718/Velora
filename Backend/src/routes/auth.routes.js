@@ -10,6 +10,7 @@ import {
 import { loginValidation } from "../validators/login.validate.js";
 import authMiddleware from "../middlewares/auth.middleware.js";
 import passport from "passport";
+import { config } from "../config/config.js";
 
 const authRouter = Router();
 
@@ -56,7 +57,7 @@ authRouter.get(
   "/google/callback",
   passport.authenticate("google", {
     session: false,
-    failureRedirect: "/login"
+    failureRedirect: `${config.CLIENT_URL}/login`
   }),
   googleCallback,
 );

@@ -34,6 +34,14 @@ const userSchema = new Schema({
   googleId: String,
 });
 
+userSchema.index(
+  { contact: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { contact: { $type: "number" } },
+  },
+);
+
 const userModel = model("users", userSchema);
 
 export default userModel;

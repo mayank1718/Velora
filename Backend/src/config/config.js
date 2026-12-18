@@ -37,7 +37,7 @@ if (!process.env.RAZORPAY_SECRET_KEY) {
 }
 
 if (!process.env.RAZORPAY_KEY_ID) {
-  throw new Error("RAZORPAY_SECRET_ID not defined");
+  throw new Error("RAZORPAY_KEY_ID not defined");
 }
 
 
@@ -52,4 +52,6 @@ export const config = {
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
   RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID,
   RAZORPAY_SECRET_KEY: process.env.RAZORPAY_SECRET_KEY,
+  CLIENT_URL: process.env.CLIENT_URL || "https://velora-1-owde.onrender.com",
+  BACKEND_URL: process.env.BACKEND_URL || "https://velora-hbpj.onrender.com",
 };

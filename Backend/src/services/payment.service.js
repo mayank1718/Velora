@@ -8,9 +8,9 @@ const razorpay = new Razorpay({
 
 export const createOrder = async ({ amount, currency = "INR" }) => {
   const options = {
-    amount: amount * 100,
+    amount: Math.round(amount * 100),
     currency,
   };
-  const order = razorpay.orders.create(options);
+  const order = await razorpay.orders.create(options);
   return order;
 };

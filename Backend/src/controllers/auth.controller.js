@@ -4,6 +4,15 @@ import jwt from "jsonwebtoken";
 import { config } from "../config/config.js";
 import redis from "../database/cache.js";
 
+const getCookieOptions = () => {
+  const isProd = process.env.NODE_ENV === "production";
+  return {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? "none" : "lax",
+  };
+};
+
 const sendToken = (user, res) => {
   const token = jwt.sign(
     {
@@ -16,9 +25,7 @@ const sendToken = (user, res) => {
   );
 
   res.cookie("token", token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "none",
+    ...getCookieOptions(),
     maxAge: 3 * 24 * 60 * 60 * 1000,
   });
 };
@@ -62,7 +69,7 @@ export const loginController = async (req, res, next) => {
   try {
     const { email, password } = req.body;
     const user = await userModel.findOne({ email }).select("+password");
-    if (!user) {
+    if (!user || !user.password) {
       return res.status(401).json({
         message: "invalid credentials",
         success: false,
@@ -99,7 +106,7 @@ export const getMeController = async (req, res, next) => {
     if (!user) {
       return res.status(404).json({
         message: "user not found",
-        sucess: false,
+        success: false,
       });
     }
     return res.status(200).json({
@@ -116,8 +123,14 @@ export const getMeController = async (req, res, next) => {
 export const logoutController = async (req, res, next) => {
   try {
     const { token } = req.cookies;
-    await redis.set(token, Date.now().toString(), "EX", 60 * 60 * 24);
-    res.clearCookie("token");
+    if (token) {
+      try {
+        await redis.set(token, Date.now().toString(), "EX", 60 * 60 * 24 * 3);
+      } catch (redisError) {
+        console.error("Redis blacklist write failed:", redisError.message);
+      }
+    }
+    res.clearCookie("token", getCookieOptions());
     return res.status(200).json({
       message: "user log out successfully",
       success: true,
@@ -132,12 +145,11 @@ export const googleCallback = async (req, res, next) => {
   try {
     const { displayName, id, emails } = req.user;
 
-    const email = emails?.[0]?.value;
+    const emailObj = emails?.[0];
+    const email = emailObj?.value;
 
     if (!email) {
-      return res.status(400).json({
-        message: "Google account email not found",
-      });
+      return res.redirect(`${config.CLIENT_URL}/login?error=no_email`);
     }
 
     let user = await userModel.findOne({ email });
@@ -150,13 +162,16 @@ export const googleCallback = async (req, res, next) => {
         role: "buyer",
       });
     } else if (!user.googleId) {
+      if (emailObj.verified === false) {
+        return res.redirect(`${config.CLIENT_URL}/login?error=email_unverified`);
+      }
       user.googleId = id;
       await user.save();
     }
 
     sendToken(user, res);
 
-    res.redirect(`${process.env.CLIENT_URL}/dashboard`);
+    res.redirect(`${config.CLIENT_URL}/`);
   } catch (error) {
     console.log("Google login failed:", error);
     next(error);

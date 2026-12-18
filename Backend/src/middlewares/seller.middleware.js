@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import { config } from "../config/config.js";
 import userModel from "../models/user.model.js";
+import redis from "../database/cache.js";
 
 export const sellerMiddleware = async (req, res, next) => {
   const token = req.cookies?.token;
@@ -10,6 +11,19 @@ export const sellerMiddleware = async (req, res, next) => {
       message: "token not found",
       success: false,
     });
+  }
+
+  try {
+    const isTokenBlackListed = await redis.get(token);
+
+    if (isTokenBlackListed) {
+      return res.status(401).json({
+        message: "authentication required",
+        success: false,
+      });
+    }
+  } catch (redisError) {
+    console.error("Redis blacklist check failed:", redisError.message);
   }
 
   try {

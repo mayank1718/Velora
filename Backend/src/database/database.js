@@ -7,5 +7,6 @@ export const connectToDb = async () => {
     console.log("database connected");
   } catch (error) {
     console.log("failed to connect database", error);
+    throw error;
   }
 };

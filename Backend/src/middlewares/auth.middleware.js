@@ -11,13 +11,17 @@ const authMiddleware = async (req, res, next) => {
     });
   }
 
-  const isTokenBlackListed = await redis.get(token);
+  try {
+    const isTokenBlackListed = await redis.get(token);
 
-  if (isTokenBlackListed) {
-    return res.status(401).json({
-      message: "authentication required",
-      success: false,
-    });
+    if (isTokenBlackListed) {
+      return res.status(401).json({
+        message: "authentication required",
+        success: false,
+      });
+    }
+  } catch (redisError) {
+    console.error("Redis blacklist check failed:", redisError.message);
   }
 
   try {

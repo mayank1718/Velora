@@ -1,7 +1,9 @@
 import axios from "axios";
 
+const API_URL = import.meta.env.VITE_API_URL || "https://velora-hbpj.onrender.com";
+
 const authInstanceApi = axios.create({
-  baseURL: "https://velora-hbpj.onrender.com/api/auth",
+  baseURL: `${API_URL}/api/auth`,
   withCredentials: true,
 });
 

@@ -431,90 +431,102 @@ export const paymentController = async (req, res, next) => {
   }
 };
 
-export const verifyPaymentController = async (req, res) => {
-  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
-    req.body;
-  const payment = await paymentModel.findOne({
-    "razorpay.orderId": razorpay_order_id,
-    status: "pending",
-  });
+export const verifyPaymentController = async (req, res, next) => {
+  try {
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
+      req.body;
 
-  if (!payment) {
-    return res.status(400).json({
-      message: "Payment not found",
-      success: false,
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return res.status(400).json({
+        message: "Missing payment verification fields",
+        success: false,
+      });
+    }
+
+    const payment = await paymentModel.findOne({
+      "razorpay.orderId": razorpay_order_id,
+      user: req.user.userId,
+      status: "pending",
     });
-  }
 
-  const isPaymentValid = validatePaymentVerification(
-    {
-      order_id: razorpay_order_id,
-      payment_id: razorpay_payment_id,
-    },
-    razorpay_signature,
-    config.RAZORPAY_SECRET_KEY,
-  );
+    if (!payment) {
+      return res.status(400).json({
+        message: "Payment not found",
+        success: false,
+      });
+    }
 
-  if (!isPaymentValid) {
-    payment.status = "failed";
-    await payment.save();
-
-    return res.status(400).json({
-      message: "Payment verification failed",
-      success: false,
-    });
-  }
-
-  payment.status = "paid";
-
-  payment.razorpay.paymentId = razorpay_payment_id;
-  payment.razorpay.signature = razorpay_signature;
-
-  await payment.save();
-
-  for (const item of payment.orderItems) {
-    const stockUpdate = await productModel.updateOne(
+    const isPaymentValid = validatePaymentVerification(
       {
-        _id: item.productId,
-        variants: {
-          $elemMatch: {
-            _id: item.variantId,
-            stock: { $gte: item.quantity },
-          },
-        },
+        order_id: razorpay_order_id,
+        payment_id: razorpay_payment_id,
       },
-      {
-        $inc: {
-          "variants.$.stock": -item.quantity,
-        },
-      },
+      razorpay_signature,
+      config.RAZORPAY_SECRET_KEY,
     );
 
-    if (stockUpdate.matchedCount !== 1) {
-      throw new Error(
-        `Unable to reduce stock for product ${item.productId} variant ${item.variantId}`,
-      );
+    if (!isPaymentValid) {
+      payment.status = "failed";
+      await payment.save();
+
+      return res.status(400).json({
+        message: "Payment verification failed",
+        success: false,
+      });
     }
+
+    payment.status = "paid";
+
+    payment.razorpay.paymentId = razorpay_payment_id;
+    payment.razorpay.signature = razorpay_signature;
+
+    await payment.save();
+
+    for (const item of payment.orderItems) {
+      const stockUpdate = await productModel.updateOne(
+        {
+          _id: item.productId,
+          variants: {
+            $elemMatch: {
+              _id: item.variantId,
+              stock: { $gte: item.quantity },
+            },
+          },
+        },
+        {
+          $inc: {
+            "variants.$.stock": -item.quantity,
+          },
+        },
+      );
+
+      if (stockUpdate.matchedCount !== 1) {
+        throw new Error(
+          `Unable to reduce stock for product ${item.productId} variant ${item.variantId}`,
+        );
+      }
+    }
+
+    await cartModel.findOneAndDelete({ user: req.user.userId });
+
+    return res.status(200).json({
+      message: "Payment verified successfully",
+      success: true,
+    });
+  } catch (error) {
+    console.log("Payment verification failed:", error);
+    next(error);
   }
-
-  await cartModel.findOneAndDelete({ user: req.user.userId });
-
-  return res.status(200).json({
-    message: "Payment verified successfully",
-    success: true,
-  });
 };
 
 export const getOrder = async (req, res, next) => {
   try {
     const { orderId } = req.params;
 
-    const order = await orderModel
-      .findOne({
-        _id: orderId,
-        user: req.user.userId,
-      })
-      .populate("items.product");
+    const order = await paymentModel.findOne({
+      _id: orderId,
+      user: req.user.userId,
+    });
 
     if (!order) {
       return res.status(404).json({

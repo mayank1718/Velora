@@ -87,6 +87,7 @@ export const addVariantController = async (req, res, next) => {
 
     const product = await productModel.findOne({
       _id: productId,
+      seller: req.user._id,
     });
 
     if (!product) {
